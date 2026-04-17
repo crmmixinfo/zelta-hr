@@ -1,0 +1,17 @@
+{
+  "name": "zelta-hr-bot",
+  "version": "1.0.0",
+  "description": "Zelta Premium HR Bot - Call Center Staff Recruitment",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "bot": "node bot.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "multer": "^1.4.5-lts.1",
+    "node-telegram-bot-api": "^0.64.0",
+    "sql.js": "^1.9.0",
+    "cors": "^2.8.5"
+  }
+}

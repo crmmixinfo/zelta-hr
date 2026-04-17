@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Zelta Premium — Vakansiya</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0a0a;
+      --bg2: #141414;
+      --bg3: #1a1a1a;
+      --gold: #c9a84c;
+      --gold-light: #e0c068;
+      --gold-dark: #a88a3a;
+      --gold-glow: rgba(201, 168, 76, 0.15);
+      --gold-glow2: rgba(201, 168, 76, 0.25);
+      --text: #f5f0e8;
+      --text2: #a09880;
+      --text3: #6b6355;
+      --border: #2a2520;
+      --border-gold: rgba(201, 168, 76, 0.3);
+      --red: #e74c3c;
+      --green: #2ecc71;
+      --radius: 14px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .screen { display: none; padding: 20px; min-height: 100vh; }
+    .screen.active { display: block; }
+
+    /* Logo */
+    .logo-container {
+      text-align: center;
+      margin: 10px 0 20px;
+    }
+    .logo-container img {
+      width: 140px;
+      height: 140px;
+      object-fit: contain;
+      border-radius: 16px;
+    }
+
+    /* Headings */
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: var(--text2);
+      text-align: center;
+      line-height: 1.6;
+      margin-bottom: 24px;
+      padding: 0 10px;
+    }
+
+    /* Step indicator */
+    .step-indicator {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .step-dot {
+      width: 32px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border);
+      transition: all 0.3s;
+    }
+    .step-dot.active {
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold-glow2);
+    }
+    .step-dot.done {
+      background: var(--gold-dark);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+    .card-text {
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+
+    /* Form elements */
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .form-input {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .form-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-glow);
+    }
+    .form-input::placeholder {
+      color: var(--text3);
+    }
+
+    /* Year buttons */
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .year-btn {
+      padding: 12px 8px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      font-family: inherit;
+    }
+    .year-btn:active, .year-btn.selected {
+      background: var(--gold);
+      color: #000;
+      border-color: var(--gold);
+      box-shadow: 0 0 12px var(--gold-glow2);
+    }
+
+    /* Location buttons */
+    .location-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .location-btn {
+      padding: 12px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      font-family: inherit;
+    }
+    .location-btn:active, .location-btn.selected {
+      background: var(--gold);
+      color: #000;
+      border-color: var(--gold);
+    }
+
+    /* Russian level buttons */
+    .level-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .level-btn {
+      padding: 16px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      font-family: inherit;
+    }
+    .level-btn:active, .level-btn.selected {
+      background: var(--gold);
+      color: #000;
+      border-color: var(--gold);
+    }
+
+    /* Photo upload */
+    .photo-upload-area {
+      width: 160px;
+      height: 200px;
+      margin: 0 auto 16px;
+      border: 2px dashed var(--border-gold);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      overflow: hidden;
+      position: relative;
+    }
+    .photo-upload-area:active {
+      border-color: var(--gold);
+      background: var(--gold-glow);
+    }
+    .photo-upload-area img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+    .photo-upload-area .upload-icon {
+      font-size: 36px;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .photo-upload-area .upload-text {
+      font-size: 12px;
+      color: var(--text3);
+    }
+
+    /* Voice record */
+    .voice-area {
+      text-align: center;
+      padding: 20px;
+    }
+    .voice-btn {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 20px var(--gold-glow2);
+    }
+    .voice-btn:active {
+      transform: scale(0.95);
+    }
+    .voice-btn.recording {
+      animation: pulse 1.5s infinite;
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.4); }
+      50% { box-shadow: 0 0 0 20px rgba(231, 76, 60, 0); }
+    }
+    .voice-btn svg {
+      width: 32px;
+      height: 32px;
+      fill: #000;
+    }
+    .voice-status {
+      font-size: 13px;
+      color: var(--text2);
+      margin-top: 8px;
+    }
+    .voice-timer {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+    }
+    .voice-uploaded {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      background: rgba(46, 204, 113, 0.1);
+      border: 1px solid rgba(46, 204, 113, 0.3);
+      border-radius: 10px;
+      color: var(--green);
+      font-size: 14px;
+      margin-top: 12px;
+    }
+
+    /* CTA Button */
+    .cta-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+      border: none;
+      border-radius: 12px;
+      color: #000;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+      box-shadow: 0 4px 20px var(--gold-glow2);
+      margin-top: 16px;
+    }
+    .cta-btn:active {
+      transform: scale(0.98);
+    }
+    .cta-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Secondary button */
+    .secondary-btn {
+      width: 100%;
+      padding: 14px;
+      background: transparent;
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      color: var(--gold);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 10px;
+    }
+
+    /* Rejection screen */
+    .rejection-icon {
+      font-size: 48px;
+      text-align: center;
+      margin: 40px 0 16px;
+    }
+
+    /* Success screen */
+    .success-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 40px auto 20px;
+      box-shadow: 0 4px 30px var(--gold-glow2);
+    }
+    .success-icon svg {
+      width: 40px;
+      height: 40px;
+      fill: #000;
+    }
+
+    /* Trust line */
+    .trust-line {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .trust-line svg {
+      width: 14px;
+      height: 14px;
+      fill: var(--text3);
+    }
+
+    /* Error message */
+    .error-msg {
+      color: var(--red);
+      font-size: 12px;
+      margin-top: 6px;
+      display: none;
+    }
+    .error-msg.show { display: block; }
+
+    /* Phone input wrapper */
+    .phone-wrapper {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .phone-prefix {
+      padding: 14px 12px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--gold);
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .phone-wrapper .form-input {
+      flex: 1;
+    }
+
+    /* Tips */
+    .tip-box {
+      background: var(--gold-glow);
+      border: 1px solid var(--border-gold);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .tip-box p {
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.5;
+      margin-bottom: 4px;
+    }
+    .tip-box p:last-child { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- SCREEN 1: Landing -->
+  <div class="screen active" id="screen1">
+    <div class="logo-container">
+      <img src="/images/logo.jpg" alt="Zelta Premium">
+    </div>
+    <h1>Zelta Premium jamoasiga qo'shiling!</h1>
+    <p class="subtitle">Biz zamonaviy Call-center markazimiz uchun eng yaxshilarni qidiryapmiz. Anketani to'ldiring va o'z potentsialingizni ko'rsating.</p>
+
+    <div class="card">
+      <div class="card-title">Biz taklif qilamiz:</div>
+      <div class="card-text">
+        • Zamonaviy ofisda ishlash<br>
+        • Raqobatbardosh maosh<br>
+        • Professional rivojlanish<br>
+        • Do'stona jamoa
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Talablar:</div>
+      <div class="card-text">
+        • 18-30 yosh<br>
+        • Yoqimli muloqot qobiliyati<br>
+        • Mas'uliyatlilik<br>
+        • Rus tili bilimi afzallik
+      </div>
+    </div>
+
+    <button class="cta-btn" onclick="goToScreen(2)">Anketani boshlash</button>
+
+    <div class="trust-line">
+      <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+      Ma'lumotlaringiz maxfiy saqlanadi
+    </div>
+  </div>
+
+  <!-- SCREEN 2: Name + Birth Year -->
+  <div class="screen" id="screen2">
+    <div class="step-indicator">
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+    </div>
+
+    <h1>Shaxsiy ma'lumotlar</h1>
+    <p class="subtitle">Ism-familiyangiz va tug'ilgan yilingizni kiriting</p>
+
+    <div class="form-group">
+      <label class="form-label">Ism va Familiya</label>
+      <input type="text" class="form-input" id="fullName" placeholder="Masalan: Nilufar Karimova" autocomplete="name">
+      <div class="error-msg" id="nameError">Iltimos, ism va familiyangizni kiriting</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Tug'ilgan yil</label>
+      <div class="year-grid" id="yearGrid"></div>
+      <div class="error-msg" id="yearError">Iltimos, tug'ilgan yilingizni tanlang</div>
+    </div>
+
+    <button class="cta-btn" onclick="submitStep2()">Davom etish</button>
+  </div>
+
+  <!-- SCREEN 2.5: Age Rejection -->
+  <div class="screen" id="screenRejection">
+    <div class="rejection-icon">😔</div>
+    <h1>Afsuski...</h1>
+    <p class="subtitle">Hozirgi vaqtda biz 18-30 yosh oralig'idagi nomzodlarni qidiryapmiz. Tushunganingiz uchun rahmat!</p>
+    <p class="subtitle">Kelajakda yangi imkoniyatlar uchun bizni kuzatib boring.</p>
+
+    <div class="card" style="text-align:center">
+      <div class="card-title">Zelta Premium</div>
+      <div class="card-text">Sizga omad tilaymiz! 🌟</div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: Phone + Location -->
+  <div class="screen" id="screen3">
+    <div class="step-indicator">
+      <div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+    </div>
+
+    <h1>Aloqa ma'lumotlari</h1>
+    <p class="subtitle">Telefon raqamingiz va yashash joyingiz</p>
+
+    <div class="form-group">
+      <label class="form-label">Telefon raqam</label>
+      <div class="phone-wrapper">
+        <span class="phone-prefix">+998</span>
+        <input type="tel" class="form-input" id="phoneNumber" placeholder="90 123 45 67" maxlength="12" inputmode="numeric">
+      </div>
+      <div class="error-msg" id="phoneError">Telefon raqamni to'g'ri kiriting</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Yashash joyi (tuman/shahar)</label>
+      <div class="location-grid" id="locationGrid"></div>
+      <input type="text" class="form-input" id="locationOther" placeholder="Boshqa joy..." style="margin-top:8px;display:none">
+      <div class="error-msg" id="locationError">Iltimos, yashash joyingizni tanlang</div>
+    </div>
+
+    <button class="cta-btn" onclick="submitStep3()">Davom etish</button>
+  </div>
+
+  <!-- SCREEN 4: Photo + Voice -->
+  <div class="screen" id="screen4">
+    <div class="step-indicator">
+      <div class="step-dot done"></div>
+      <div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+      <div class="step-dot"></div>
+    </div>
+
+    <h1>Vizual va nutq</h1>
+    <p class="subtitle">Bu bosqich eng muhim! Rasmingiz va ovozli xabaringiz asosida baholanadi.</p>
+
+    <div class="card">
+      <div class="card-title">📸 Rasmingizni yuklang</div>
+      <div class="card-text">O'zingizning oxirgi va aniq ko'ringan rasmingizni yuboring. Bu jamoamizning vizual qiyofasini shakllantirish uchun muhim.</div>
+    </div>
+
+    <div class="photo-upload-area" id="photoArea" onclick="document.getElementById('photoInput').click()">
+      <div class="upload-icon">📷</div>
+      <div class="upload-text">Rasm yuklash</div>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)">
+    <div class="error-msg" id="photoError" style="text-align:center">Iltimos, rasmingizni yuklang</div>
+
+    <div class="card" style="margin-top:20px">
+      <div class="card-title">🎙 Ovozli xabar qoldiring</div>
+      <div class="card-text">O'zingiz va ish tajribangiz haqida 30-60 soniyali ovozli xabar qoldiring. Nutqingizning ravonligi va muloqot madaniyati biz uchun asosiy kriteriydir.</div>
+    </div>
+
+    <div class="tip-box">
+      <p>💡 O'zingizni qisqacha tanishtiring</p>
+      <p>💡 Oldingi ish tajribangiz haqida gapiring</p>
+      <p>💡 Nima uchun Zelta'da ishlashni xohlaysiz</p>
+    </div>
+
+    <div class="voice-area">
+      <button class="voice-btn" id="voiceBtn" onclick="toggleVoiceRecord()">
+        <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+      </button>
+      <div class="voice-status" id="voiceStatus">Bosib yozishni boshlang</div>
+      <div class="voice-timer" id="voiceTimer" style="display:none">00:00</div>
+      <div class="voice-uploaded" id="voiceUploaded" style="display:none">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+        Ovozli xabar saqlandi
+      </div>
+    </div>
+    <div class="error-msg" id="voiceError" style="text-align:center">Iltimos, ovozli xabar qoldiring</div>
+
+    <button class="cta-btn" onclick="submitStep4()">Davom etish</button>
+  </div>
+
+  <!-- SCREEN 5: Russian Level -->
+  <div class="screen" id="screen5">
+    <div class="step-indicator">
+      <div class="step-dot done"></div>
+      <div class="step-dot done"></div>
+      <div class="step-dot done"></div>
+      <div class="step-dot active"></div>
+      <div class="step-dot"></div>
+    </div>
+
+    <h1>Rus tili darajangiz</h1>
+    <p class="subtitle">Rus tilini qay darajada bilasiz?</p>
+
+    <div class="level-grid">
+      <button class="level-btn" onclick="selectRussianLevel(this, 'excellent')">
+        🌟 Zo'r — erkin gaplashaman
+      </button>
+      <button class="level-btn" onclick="selectRussianLevel(this, 'average')">
+        📖 O'rtacha — tushunaman, gaplasha olaman
+      </button>
+      <button class="level-btn" onclick="selectRussianLevel(this, 'none')">
+        🤷‍♀️ Bilmayman
+      </button>
+    </div>
+    <div class="error-msg" id="russianError" style="text-align:center;margin-top:8px">Iltimos, birini tanlang</div>
+
+    <button class="cta-btn" onclick="submitStep5()">Anketani yuborish</button>
+  </div>
+
+  <!-- SCREEN 6: Success -->
+  <div class="screen" id="screen6">
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+    </div>
+    <h1>Tabriklaymiz!</h1>
+    <p class="subtitle">Sizning anketangiz muvaffaqiyatli qabul qilindi. HR-menejerimiz 24 soat ichida siz bilan bog'lanadi.</p>
+
+    <div class="card" style="text-align:center">
+      <div class="card-title">Nima kutish kerak?</div>
+      <div class="card-text">
+        HR xodimimiz sizga qo'ng'iroq qiladi va suhbat vaqtini belgilaydi. Telefoningizni yoqib qo'ying!
+      </div>
+    </div>
+
+    <div class="card" style="text-align:center">
+      <div class="card-title">Zelta Premium</div>
+      <div class="card-text">Sizni jamoamizda ko'rishni istaymiz! 🌟</div>
+    </div>
+
+    <div class="trust-line">
+      <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+      Ma'lumotlaringiz maxfiy saqlanadi
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
